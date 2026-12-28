@@ -78,7 +78,8 @@ textarea { resize: vertical; }
 .status[data-kind="error"] { color: #8a3f2d; }
 .toast { position: fixed; z-index: 1; inset: auto 16px 16px auto; max-width: calc(100% - 32px); margin: 0; padding: 10px 16px; border-radius: 8px; background: var(--olive); color: white; pointer-events: none; }
 .toast:empty { padding: 0; }
-.footer { margin-top: 38px; border-top: 1px solid var(--line); padding-block: 18px; color: var(--muted); font-size: .82rem; }
+.footer { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 38px; border-top: 1px solid var(--line); padding-block: 18px; color: var(--muted); font-size: .82rem; }
+.footer-version { font-size: inherit; font-variant-numeric: tabular-nums; }
 @media (max-width: 1050px) { .products { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 32px); }
