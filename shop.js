@@ -221,16 +221,51 @@ function changeQuantity(index, increment) {
   renderCart();
 }
 
-function orderText() {
+function orderFlexMessage() {
   const { count, price } = totals();
-  const lines = draft.items.map((item, index) => {
+  const rows = draft.items.map(item => {
     const product = productById.get(item.id);
-    return (index + 1) + '. 【' + product.category + '】' + product.name + '／' + item.option +
-      ' × ' + item.quantity + '（' + money(product.price) + '／件，小計 ' + money(product.price * item.quantity) + '）';
+    return {
+      type: 'box',
+      layout: 'vertical',
+      spacing: 'xs',
+      contents: [
+        { type: 'text', text: `【${product.category}】${product.name}／${item.option}`, weight: 'bold', size: 'sm', wrap: true },
+        { type: 'text', text: `${money(product.price)}／件 × ${item.quantity}・小計 ${money(product.price * item.quantity)}`, size: 'xs', color: '#525C51', wrap: true }
+      ]
+    };
   });
-  const message = ['【慵懶兔兔心靈療癒所｜訂購單】', '', ...lines, '', '共 ' + count + ' 件｜商品合計 ' + money(price)];
-  if (draft.note.trim()) message.push('備註：' + draft.note.trim());
-  return message.join('\n');
+  const summary = [
+    { type: 'text', text: `共 ${count} 件・商品合計`, size: 'sm', color: '#344733', wrap: true },
+    { type: 'text', text: money(price), size: 'xl', weight: 'bold', color: '#344733', wrap: true }
+  ];
+  const remark = draft.note.trim();
+  if (remark) {
+    summary.push(
+      { type: 'separator', margin: 'md' },
+      { type: 'text', text: '備註', size: 'sm', weight: 'bold', margin: 'md' },
+      { type: 'text', text: remark, size: 'sm', color: '#525C51', wrap: true }
+    );
+  }
+  return {
+    type: 'flex',
+    altText: `慵懶兔兔心靈療癒所｜訂購單・共 ${count} 件・商品合計 ${money(price)}`,
+    contents: {
+      type: 'bubble',
+      header: {
+        type: 'box',
+        layout: 'vertical',
+        backgroundColor: '#344733',
+        spacing: 'xs',
+        contents: [
+          { type: 'text', text: '慵懶兔兔心靈療癒所', color: '#E7EDE3', size: 'sm', wrap: true },
+          { type: 'text', text: '訂購單', color: '#FFFFFF', size: 'xl', weight: 'bold' }
+        ]
+      },
+      body: { type: 'box', layout: 'vertical', spacing: 'md', contents: rows },
+      footer: { type: 'box', layout: 'vertical', spacing: 'sm', backgroundColor: '#F1F4EB', contents: summary }
+    }
+  };
 }
 
 function initializeLiff() {
@@ -273,13 +308,13 @@ document.querySelector('#checkout').addEventListener('submit', async event => {
     return;
   }
 
-  const text = orderText();
-  if (text.length > 5000) {
-    setStatus('訂單內容超過 LINE 訊息長度，請縮短備註或分成幾筆訂單。', 'error');
+  const message = orderFlexMessage();
+  // LINE 的 Flex bubble 上限為 30 KB，以 UTF-8 計算。
+  if (new TextEncoder().encode(JSON.stringify(message.contents)).byteLength > 30000) {
+    setStatus('訂單內容超過 LINE 卡片大小限制，請縮短備註或分成幾筆訂單。', 'error');
     return;
   }
   const sendingDraft = JSON.stringify(draft);
-  const messages = [{ type: 'text', text }];
   lockCheckout(true);
   setStatus('正在透過 LINE 送出訂單…');
   try {
@@ -288,7 +323,7 @@ document.querySelector('#checkout').addEventListener('submit', async event => {
       setStatus('訂單尚未送出。' + openFromOfficialMenu, 'error');
       return;
     }
-    await liff.sendMessages(messages);
+    await liff.sendMessages([message]);
 
     const latestDraft = storageAvailable ? readDraft() : draft;
     if (JSON.stringify(latestDraft) === sendingDraft || !storageAvailable) {

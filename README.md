@@ -9,9 +9,9 @@
 3. 在「慵懶兔兔心靈療癒所」的 LINE Official Account Manager，將圖文選單的訂購按鈕設為「連結」，填入 [此購物頁的 LIFF 網址](https://liff.line.me/2006499149-SIo8pbCl)。
 4. 用一般顧客的手機 LINE 帳號，從店家聊天室的圖文選單開啟購物頁並試送一筆訂單。回到聊天室確認訂單訊息，並在 LINE Official Account Manager 的聊天頁面核對收件。
 
-顧客按下「送出訂單到 LINE」後，購物頁呼叫 `liff.sendMessages()`，把訂單文字送到開啟購物頁的一對一聊天室。請將 LIFF 網址提供在店家的聊天室中。LINE 會依開啟來源決定目的地，因此若從其他一對一聊天室開啟，訂單也會送到該聊天室。從外部瀏覽器、群組或 LINE 最近使用紀錄開啟時，頁面會提示回到店家圖文選單。
+顧客按下「送出訂單到 LINE」後，購物頁呼叫 `liff.sendMessages()`，把 Flex 訂單卡片送到開啟購物頁的一對一聊天室。請將 LIFF 網址提供在店家的聊天室中。LINE 會依開啟來源決定目的地，因此若從其他一對一聊天室開啟，訂單也會送到該聊天室。從外部瀏覽器、群組或 LINE 最近使用紀錄開啟時，頁面會提示回到店家圖文選單。
 
-訂單文字包含品類、商品、款式、數量、單價、小計、總計及選填備註。金額以新台幣顯示。LINE 回報成功後才清除已送出的購物車。
+訂單卡片包含品類、商品、款式、數量、單價、小計、總計及選填備註。金額以新台幣顯示。LINE 回報成功後才清除已送出的購物車。透過 LIFF 送出 Flex Message 時，LINE 不會發出 webhook 事件。
 
 [LIFF App 設定](https://developers.line.biz/en/docs/liff/registering-liff-apps/) · [`liff.sendMessages()` 的條件](https://developers.line.biz/en/reference/liff/#send-messages)
 
