@@ -2,24 +2,18 @@
 
 直接開啟 `index.html` 即可試選商品。購物車與備註透過瀏覽器的 localStorage 暫存，重新整理同一個網址後會還原。請將 `index.html`、`style.css`、`catalog.js`、`shop.js` 與 `hero.jpg` 置於同一個資料夾。
 
-## 啟用 LINE 送單
+## 設定官方 LINE 圖文選單
 
-1. 把上述五個檔案部署到同一個 HTTPS 網址。
-2. 在 LINE Developers Console 的 LINE Login channel 新增 LIFF App，把 Endpoint URL 設為購物頁的完整 HTTPS 網址。
-3. 複製 LIFF ID，填入 `catalog.js` 的 `shopConfig.liffId`，再部署更新的檔案。
-4. 依下面的收件方式設定 LINE。從手機 LINE 開啟 LIFF URL，試送一筆訂單，並在店家聊天室確認收到訊息。
+1. 將更新後的網站檔案部署到 LIFF App 的 HTTPS Endpoint URL。
+2. 在 LINE Developers Console 開啟現有 LIFF App，確認 Endpoint URL 指向購物頁，並在 Scope 勾選 `chat_message.write`。
+3. 在「慵懶兔兔心靈療癒所」的 LINE Official Account Manager，將圖文選單的訂購按鈕設為「連結」，填入 [此購物頁的 LIFF 網址](https://liff.line.me/2006499149-SIo8pbCl)。
+4. 用一般顧客的手機 LINE 帳號，從店家聊天室的圖文選單開啟購物頁並試送一筆訂單。回到聊天室確認訂單訊息，並在 LINE Official Account Manager 的聊天頁面核對收件。
 
-### 收件人選擇器（預設）
+顧客按下「送出訂單到 LINE」後，購物頁呼叫 `liff.sendMessages()`，把訂單文字送到開啟購物頁的一對一聊天室。請將 LIFF 網址提供在店家的聊天室中。LINE 會依開啟來源決定目的地，因此若從其他一對一聊天室開啟，訂單也會送到該聊天室。從外部瀏覽器、群組或 LINE 最近使用紀錄開啟時，頁面會提示回到店家圖文選單。
 
-維持 `deliveryMode: 'picker'`，並在 LINE Developers Console 的 LIFF 分頁啟用 shareTargetPicker。送出時，請顧客只勾選店家的聊天室。官方帳號可出現在近期對話的「聊天」區，因此此模式保留「聊天」區及多選功能。顧客如找不到店家官方帳號，可先與店家互傳訊息，再從「聊天」區選取。
+訂單文字包含品類、商品、款式、數量、單價、小計、總計及選填備註。金額以新台幣顯示。LINE 回報成功後才清除已送出的購物車。
 
-### 從店家的一對一聊天室送出
-
-把 `deliveryMode` 改成 `'currentChat'`，並在 LIFF App 的 Scope 勾選 `chat_message.write`。把 LIFF URL 貼在店家的一對一 LINE 聊天室，讓顧客點開該聊天室內的連結。按下送出並確認聊天室後，會呼叫 `liff.sendMessages()` 將訂單傳到開啟購物頁的聊天室。
-
-訂單以 LINE 文字訊息傳送，包含品類、商品、款式、數量、單價、小計、總計及選填備註。金額以新台幣顯示。LINE 回報成功後才清除已送出的購物車。
-
-[新增 LIFF App](https://developers.line.biz/en/docs/liff/registering-liff-apps/) · [在 LIFF 中傳送 LINE 訊息](https://developers.line.biz/en/docs/liff/developing-liff-apps/#sending-messages-to-the-current-chat-room)
+[LIFF App 設定](https://developers.line.biz/en/docs/liff/registering-liff-apps/) · [`liff.sendMessages()` 的條件](https://developers.line.biz/en/reference/liff/#send-messages)
 
 ## 首頁情境照
 

@@ -14,7 +14,7 @@ const status = document.querySelector('#checkout-status');
 const toast = document.querySelector('#toast');
 const deliveryHint = document.querySelector('#delivery-hint');
 const liffId = shopConfig.liffId.trim();
-const currentChat = shopConfig.deliveryMode === 'currentChat';
+const openFromOfficialMenu = '請在手機 LINE 開啟「慵懶兔兔心靈療癒所」官方帳號的聊天室，再從圖文選單進入購物頁。';
 
 let activeCategory = categories[0];
 let busy = false;
@@ -64,9 +64,7 @@ function saveDraft() {
 function renderHint() {
   const hint = !liffId
     ? '目前為預覽，設定 LIFF ID 後即可透過 LINE 送出。'
-    : currentChat
-      ? '請從店家的 LINE 聊天室開啟購物頁，訂單會傳到該聊天室。'
-      : '送出時，請在 LINE 只勾選店家的聊天室。';
+    : '請從「慵懶兔兔心靈療癒所」官方 LINE 的圖文選單開啟此頁，訂單會送到開啟本頁的聊天室。';
   deliveryHint.textContent = storageAvailable ? hint : hint + ' 瀏覽器目前無法儲存購物車，離開頁面前請先送出。';
 }
 
@@ -230,7 +228,7 @@ function orderText() {
     return (index + 1) + '. 【' + product.category + '】' + product.name + '／' + item.option +
       ' × ' + item.quantity + '（' + money(product.price) + '／件，小計 ' + money(product.price * item.quantity) + '）';
   });
-  const message = ['【香氛選物｜訂購單】', '', ...lines, '', '共 ' + count + ' 件｜商品合計 ' + money(price)];
+  const message = ['【慵懶兔兔心靈療癒所｜訂購單】', '', ...lines, '', '共 ' + count + ' 件｜商品合計 ' + money(price)];
   if (draft.note.trim()) message.push('備註：' + draft.note.trim());
   return message.join('\n');
 }
@@ -280,44 +278,17 @@ document.querySelector('#checkout').addEventListener('submit', async event => {
     setStatus('訂單內容超過 LINE 訊息長度，請縮短備註或分成幾筆訂單。', 'error');
     return;
   }
-  if (!currentChat && !storageAvailable) {
-    setStatus('送出前需要暫存訂單。請允許瀏覽器儲存資料後再試。', 'error');
-    return;
-  }
-
   const sendingDraft = JSON.stringify(draft);
   const messages = [{ type: 'text', text }];
   lockCheckout(true);
-  setStatus('正在開啟 LINE 送單流程…');
+  setStatus('正在透過 LINE 送出訂單…');
   try {
     const liff = await initializeLiff();
-    if (currentChat) {
-      const context = liff.getContext();
-      if (!liff.isInClient() || context?.type !== 'utou') {
-        setStatus('請從店家的一對一 LINE 聊天室內開啟 LIFF 連結，再送出訂單。', 'error');
-        return;
-      }
-      if (!window.confirm('訂單將傳送到開啟此購物頁的一對一聊天室。請確認該聊天室是店家。')) {
-        setStatus('已取消送出，購物車仍保留。');
-        return;
-      }
-      await liff.sendMessages(messages);
-    } else {
-      if (!liff.isLoggedIn()) {
-        setStatus('請先登入 LINE，返回後再按一次送出。');
-        liff.login();
-        return;
-      }
-      if (!liff.isApiAvailable('shareTargetPicker')) {
-        setStatus('目前無法開啟 LINE 收件人選擇器。請從 LINE 開啟此頁，或請店家確認 LIFF 設定。', 'error');
-        return;
-      }
-      const result = await liff.shareTargetPicker(messages, { isMultiple: true });
-      if (result?.status !== 'success') {
-        setStatus('訂單尚未送出，購物車仍保留。');
-        return;
-      }
+    if (!liff.isInClient() || liff.getContext()?.type !== 'utou') {
+      setStatus('訂單尚未送出。' + openFromOfficialMenu, 'error');
+      return;
     }
+    await liff.sendMessages(messages);
 
     const latestDraft = storageAvailable ? readDraft() : draft;
     if (JSON.stringify(latestDraft) === sendingDraft || !storageAvailable) {
@@ -327,9 +298,13 @@ document.querySelector('#checkout').addEventListener('submit', async event => {
       draft = latestDraft;
     }
     note.value = draft.note;
-    setStatus('LINE 訂單訊息已送出。');
-  } catch {
-    setStatus('LINE 訂單送出失敗，購物車仍保留。請確認連線及 LINE 權限後再試。', 'error');
+    setStatus('訂單已送出，可返回 LINE 聊天室查看。');
+  } catch (error) {
+    if (String(error?.code) === '403') {
+      setStatus('LINE 未授權傳送訊息，購物車仍保留。' + openFromOfficialMenu + ' 若仍無法送出，請聯絡店家。', 'error');
+    } else {
+      setStatus('LINE 訂單送出失敗，購物車仍保留。請確認連線後再試。', 'error');
+    }
   } finally {
     lockCheckout(false);
   }
