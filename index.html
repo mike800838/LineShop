@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ed">
+  <title>香氛選物｜線上訂購</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="catalog.js" defer></script>
+  <script src="shop.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✳</span>香氛選物</a>
+      <a class="cart-link" href="#cart">購物車 <span id="cart-count">0</span></a>
+    </div>
+  </header>
+  <main id="top" class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">蠟燭・魔法鹽・香氛噴霧・純精油</p>
+        <h1 id="hero-title">香氛選物</h1>
+        <p>挑選喜歡的香氛，整理成一張訂單，再透過 LINE 送出。</p>
+        <a class="button primary" href="#catalog">開始選購 <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true"></div>
+    </section>
+
+    <div class="shop-layout">
+      <section id="catalog" aria-labelledby="catalog-title">
+        <h2 id="catalog-title">選購商品</h2>
+        <nav id="filters" aria-label="商品分類"></nav>
+        <div id="products" class="products"></div>
+      </section>
+
+      <aside id="cart" class="cart" aria-labelledby="cart-title">
+        <div class="cart-heading">
+          <h2 id="cart-title">購物車</h2>
+          <span id="cart-detail">共 0 件</span>
+        </div>
+        <div id="cart-items"></div>
+        <form id="checkout">
+          <div class="note-field">
+            <label for="note">訂單備註 <span>選填</span></label>
+            <textarea id="note" maxlength="300" rows="2" placeholder="想告訴店家的話"></textarea>
+          </div>
+          <div class="total"><span>商品合計</span><strong id="total">NT$0</strong></div>
+          <button id="submit-order" class="button primary submit" type="submit" disabled>透過 LINE 送出訂單 <span aria-hidden="true">↗</span></button>
+          <p id="delivery-hint" class="hint">送出時，請在 LINE 選擇店家的聊天室。</p>
+          <p id="checkout-status" class="status" role="status"></p>
+        </form>
+      </aside>
+    </div>
+  </main>
+  <footer class="wrap footer">香氛選物</footer>
+  <p class="toast" id="toast" role="status"></p>
+</body>
+</html>
