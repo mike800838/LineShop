@@ -1,6 +1,6 @@
 // 部署前填入 LIFF ID。收件模式預設為 LINE 的收件人選擇器。
 const shopConfig = {
-  liffId: '',
+  liffId: '2006499149-SIo8pbCl',
   // 若從店家的 LINE 聊天室開啟 LIFF，可設為 'currentChat'。
   deliveryMode: 'picker'
 };
